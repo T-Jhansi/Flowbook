@@ -72,6 +72,7 @@ if os.getenv("DATABASE_URL"):
             "HOST": _u.hostname,
             "PORT": _u.port or 5432,
             "CONN_MAX_AGE": 0,
+            "DISABLE_SERVER_SIDE_CURSORS": True,  # required for Supabase transaction pooler
             "OPTIONS": dict(parse_qsl(_u.query)),
         }
     }

@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="grid gap-8 lg:grid-cols-12">
+  <section class="lg:col-span-7">
+    <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+      <h1 class="text-lg font-extrabold text-slate-900">Book an Appointment</h1>
+      <p class="mt-1 text-xs text-slate-500">Test the full Django → Razorpay Webhook → Celery Email &amp; WhatsApp workflow.</p>
+
+      <form method="post" action="{% url 'create_booking_web' %}" class="mt-5 space-y-4">
+        {% csrf_token %}
+        <div>
+          <label class="block text-xs font-semibold text-slate-700">Service</label>
+          <select name="service_id" class="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm focus:border-emerald-500 focus:outline-none">
+            {% for svc in services %}
+              <option value="{{ svc.id }}">{{ svc.name }} ({{ svc.duration_minutes }} min) — ₹{{ svc.price_inr }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="grid gap-3 sm:grid-cols-2">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700">Date</label>
+            <input type="date" name="booking_date" value="2027-01-08" required class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:border-emerald-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700">Time Slot (IST)</label>
+            <select name="time_slot" class="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm focus:border-emerald-500 focus:outline-none">
+              <option>10:30 AM</option>
+              <option>12:00 PM</option>
+              <option>04:00 PM</option>
+              <option>06:30 PM</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid gap-3 sm:grid-cols-2">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700">Full Name</label>
+            <input type="text" name="client_name" placeholder="e.g., Priya Nair" required class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:border-emerald-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700">WhatsApp Number</label>
+            <input type="tel" name="client_phone" placeholder="+9198XXXXXXXX" required class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:border-emerald-500 focus:outline-none" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700">Email</label>
+          <input type="email" name="client_email" placeholder="priya@example.com" required class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:border-emerald-500 focus:outline-none" />
+        </div>
+
+        <button type="submit" class="w-full rounded-xl bg-slate-900 px-4 py-3 text-sm font-semibold text-white hover:bg-slate-800 transition">
+          Create Booking &amp; Proceed to Checkout
+        </button>
+      </form>
+    </div>
+  </section>
+
+  <aside class="lg:col-span-5">
+    <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+      <h2 class="text-sm font-bold text-slate-900">Recent Bookings</h2>
+      <div class="mt-4 space-y-2.5">
+        {% for b in recent_bookings %}
+          <a href="{% url 'booking_detail' b.id %}" class="block rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 hover:border-emerald-400 transition">
+            <div class="flex items-center justify-between text-xs font-semibold">
+              <span class="text-slate-900">{{ b.client_name }}</span>
+              <span class="rounded-full px-2 py-0.5 text-[10px] {% if b.status == 'confirmed' %}bg-emerald-100 text-emerald-800{% else %}bg-amber-100 text-amber-800{% endif %}">{{ b.get_status_display }}</span>
+            </div>
+            <p class="mt-0.5 text-[11px] text-slate-500">{{ b.service.name }} · {{ b.booking_date }} · {{ b.time_slot }}</p>
+          </a>
+        {% empty %}
+          <p class="text-xs text-slate-500">No bookings yet — submit the form to create your first one.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </aside>
+</div>
+{% endblock %}

@@ -1,0 +1,7 @@
+venv/
+.env
+db.sqlite3
+server.log
+__pycache__/
+docker-compose.yml
+Dockerfile
